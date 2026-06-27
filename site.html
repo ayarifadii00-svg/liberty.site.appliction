@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liberty Roleplay - Whitelist Application</title>
+    <style>
+        /* Local Video Background Styling */
+        .video-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background-color: #0f172a;
+        }
+        .video-background video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            transform: translate(-50%, -50%);
+            object-fit: cover;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .admin-nav {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+        }
+        .admin-nav a {
+            background-color: rgba(51, 65, 85, 0.6);
+            color: #f8fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+            backdrop-filter: blur(5px);
+        }
+        .admin-nav a:hover { background-color: rgba(71, 85, 105, 0.8); }
+
+        .container {
+            background-color: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            max-width: 550px;
+            margin: 20px;
+            box-sizing: border-box;
+            z-index: 1;
+        }
+
+        /* ── STYLING TAL-LOGO U L-ANIMAZZJONI ── */
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+        .logo-container img {
+            width: 180px;
+            height: auto;
+            border-radius: 8px;
+            filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.6));
+            animation: logoPulse 3s infinite ease-in-out;
+        }
+
+        /* Definizzjoni tal-Animazzjoni Pulse */
+        @keyframes logoPulse {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.5));
+            }
+            50% {
+                transform: scale(1.05);
+                filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.9));
+            }
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 15px rgba(56, 189, 248, 0.5));
+            }
+        }
+        /* ──────────────────────────────────────── */
+
+        h1 { text-align: center; color: #38bdf8; margin-bottom: 0.5rem; font-size: 2.2rem; text-shadow: 0 2px 8px rgba(0,0,0,0.7); font-weight: 800; }
+        p.subtitle { text-align: center; color: #e2e8f0; margin-bottom: 2rem; font-size: 0.95rem; text-shadow: 0 1px 4px rgba(0,0,0,0.7); }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #ffffff; font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+        
+        input[type="text"], input[type="email"], input[type="number"], textarea {
+            width: 100%; padding: 0.75rem; border: 1px solid rgba(255, 255, 255, 0.15);
+            background-color: rgba(15, 23, 42, 0.5); color: #f8fafc; border-radius: 6px;
+            box-sizing: border-box; font-size: 1rem;
+        }
+        input:focus, textarea:focus { outline: none; border-color: #38bdf8; background-color: rgba(15, 23, 42, 0.75); }
+        textarea { resize: vertical; min-height: 90px; }
+
+        .radio-group { display: flex; gap: 15px; margin-top: 5px; }
+        .radio-item { display: flex; align-items: center; gap: 5px; cursor: pointer; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+        .radio-item input { cursor: pointer; }
+
+        .form-step { display: none; }
+        .form-step.active { display: block; }
+
+        button {
+            width: 100%; padding: 0.8rem; background-color: #38bdf8; color: #0f172a;
+            border: none; border-radius: 6px; font-size: 1rem; font-weight: bold;
+            cursor: pointer; transition: background-color 0.3s; margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        button:hover { background-color: #0ea5e9; }
+        .btn-back { background-color: rgba(71, 85, 105, 0.6); color: white; margin-bottom: 10px; }
+        .btn-back:hover { background-color: rgba(51, 65, 85, 0.8); }
+
+        .success-message {
+            display: none; background-color: rgba(5, 150, 105, 0.85); color: white;
+            padding: 1rem; border-radius: 6px; text-align: center; margin-top: 1rem;
+            backdrop-filter: blur(5px);
+        }
+        .error-hint { color: #f87171; font-size: 0.85rem; margin-top: 5px; display: none; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+<div class="video-background">
+    <video autoplay loop muted playsinline>
+        <source src="THE DEAL.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+</div>
+
+<div class="admin-nav">
+    <a href="admin.html">🔑 Admin Login</a>
+</div>
+
+<div class="container">
+    
+    <div class="logo-container">
+        <img src="sssssssssssssssssssssssssssssssssss.jpg" onerror="this.onerror=null; this.src='sssssssssssssssssssssssssssssssssss.jpeg';" alt="Liberty Roleplay Logo">
+    </div>
+
+    <h1>Liberty Roleplay</h1>
+    <p class="subtitle">Please submit your information to join our whitelist</p>
+    
+    <form id="whitelistForm">
+        
+        <div class="form-step active" id="step1">
+            <h3 style="color:#ffffff; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom:5px;">Step 1: Real Life Information</h3>
+            
+            <div class="form-group">
+                <label for="discordId">Discord ID (Numbers only, min 10 digits):</label>
+                <input type="text" id="discordId" required placeholder="Ex: 2943810482019482">
+                <div id="discordError" class="error-hint">The ID must contain at least 10 numbers and no letters!</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address:</label>
+                <input type="email" id="email" required placeholder="Ex: name@example.com">
+            </div>
+
+            <div class="form-group">
+                <label for="realName">Real Life Name:</label>
+                <input type="text" id="realName" required placeholder="Your actual name">
+            </div>
+
+            <div class="form-group">
+                <label for="realAge">Real Life Age:</label>
+                <input type="number" id="realAge" required min="12" max="99" placeholder="Your age">
+            </div>
+
+            <div class="form-group">
+                <label>What is your current occupation?</label>
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="occupation" value="Student" checked> Student</label>
+                    <label class="radio-item"><input type="radio" name="occupation" value="Employed"> Employed</label>
+                    <label class="radio-item"><input type="radio" name="occupation" value="Unemployed"> Unemployed</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="referrer">Who invited you to the server?</label>
+                <input type="text" id="referrer" required placeholder="Friend's name, YouTube, TikTok, etc...">
+            </div>
+
+            <button type="button" onclick="goToStep2()">Next Step ➡️</button>
+        </div>
+
+        <div class="form-step" id="step2">
+            <button type="button" class="btn-back" onclick="goToStep1()">⬅️ Back to Step 1</button>
+            <h3 style="color:#ffffff; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom:5px;">Step 2: In-Game Character</h3>
+
+            <div class="form-group">
+                <label for="charName">Character Name (In-Game Name):</label>
+                <input type="text" id="charName" required placeholder="Ex: Pablo Esco">
+            </div>
+
+            <div class="form-group">
+                <label for="charAge">Character Age:</label>
+                <input type="number" id="charAge" required min="18" max="100" placeholder="Ex: 25">
+            </div>
+
+            <div class="form-group">
+                <label>Character Alignment / Orientation:</label>
+                <div class="radio-group">
+                    <label class="radio-item"><input type="radio" name="alignment" value="Legal" checked> Legal 👮‍♂️</label>
+                    <label class="radio-item"><input type="radio" name="alignment" value="Illegal"> Illegal 🥷</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="experience">How much RP experience do you have? (Mention previous servers):</label>
+                <textarea id="experience" required placeholder="Provide details about your previous servers..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="backstory">Character Backstory (Minimum 50 characters):</label>
+                <textarea id="backstory" required minlength="50" placeholder="Write your character's life story here..."></textarea>
+                <div id="backstoryCount" style="font-size:0.8rem; color:#cbd5e1; margin-top:2px;">0 / 50 characters</div>
+            </div>
+
+            <div class="form-group">
+                <label for="objective">What is your main objective on this server?</label>
+                <textarea id="objective" required placeholder="What do you wish to achieve with us?"></textarea>
+            </div>
+
+            <button type="submit">Submit Application</button>
+        </div>
+
+    </form>
+
+    <div id="successBox" class="success-message">
+        🎉 Application Sent Successfully! The administration will review it shortly.
+    </div>
+</div>
+
+<script>
+    const discordInput = document.getElementById('discordId');
+    const backstoryInput = document.getElementById('backstory');
+    const backstoryCount = document.getElementById('backstoryCount');
+
+    discordInput.addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9]/g, '');
+    });
+
+    backstoryInput.addEventListener('input', function() {
+        const len = this.value.length;
+        backstoryCount.textContent = `${len} / 50 characters`;
+        if(len >= 50) {
+            backstoryCount.style.color = "#22c55e";
+        } else {
+            backstoryCount.style.color = "#cbd5e1";
+        }
+    });
+
+    function goToStep2() {
+        const discordVal = discordInput.value;
+        const errorDiv = document.getElementById('discordError');
+
+        if (discordVal.length < 10 || /[^0-9]/.test(discordVal)) {
+            errorDiv.style.display = "block";
+            discordInput.focus();
+            return;
+        } else {
+            errorDiv.style.display = "none";
+        }
+
+        const inputs = document.getElementById('step1').querySelectorAll('input');
+        for (let input of inputs) {
+            if (!input.checkValidity()) {
+                input.reportValidity();
+                return;
+            }
+        }
+
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+    }
+
+    function goToStep1() {
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step1').classList.add('active');
+    }
+
+    document.getElementById('whitelistForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (backstoryInput.value.length < 50) {
+            alert("The backstory must be at least 50 characters long!");
+            return;
+        }
+
+        const appData = {
+            id: Date.now(),
+            discordId: discordInput.value,
+            email: document.getElementById('email').value,
+            realName: document.getElementById('realName').value,
+            realAge: document.getElementById('realAge').value,
+            occupation: document.querySelector('input[name="occupation"]:checked').value,
+            referrer: document.getElementById('referrer').value,
+            charName: document.getElementById('charName').value,
+            charAge: document.getElementById('charAge').value,
+            alignment: document.querySelector('input[name="alignment"]:checked').value,
+            experience: document.getElementById('experience').value,
+            backstory: backstoryInput.value,
+            objective: document.getElementById('objective').value,
+            status: 'Pending'
+        };
+
+        let allApplications = JSON.parse(localStorage.getItem('whitelistApps')) || [];
+        allApplications.push(appData);
+        localStorage.setItem('whitelistApps', JSON.stringify(allApplications));
+
+        this.style.display = 'none';
+        document.getElementById('successBox').style.display = 'block';
+    });
+</script>
+
+</body>
+</html>

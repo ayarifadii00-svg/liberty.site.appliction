@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Whitelist</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a; color: #f8fafc; margin: 0; padding: 20px;
+        }
+        .login-container, .dashboard-container {
+            background-color: #1e293b; padding: 2rem; border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3); max-width: 900px; margin: 40px auto;
+        }
+        .login-container { max-width: 400px; text-align: center; }
+        .dashboard-container { display: none; }
+        h1, h2 { color: #38bdf8; }
+        input {
+            width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid #334155;
+            background-color: #0f172a; color: #f8fafc; border-radius: 6px; box-sizing: border-box;
+        }
+        button { padding: 0.6rem 1.2rem; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-login { width: 100%; background-color: #38bdf8; color: #0f172a; font-size: 1rem;}
+        .btn-logout { background-color: #ef4444; color: white; float: right; }
+        .app-card {
+            background-color: #334155; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;
+            border-left: 5px solid #e2e8f0;
+        }
+        .app-card.Pending { border-left-color: #eab308; }
+        .app-card.Accepted { border-left-color: #22c55e; background-color: #1a3027; }
+        .app-card.Refused { border-left-color: #ef4444; background-color: #3b1d1d; }
+        .info-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; }
+        .section-box { background-color: #1e293b; padding: 12px; border-radius: 6px; }
+        .section-box h4 { margin-top: 0; color: #38bdf8; border-bottom: 1px solid #334155; padding-bottom: 3px; }
+        .app-actions { margin-top: 1.5rem; display: flex; gap: 10px; }
+        .btn-accept { background-color: #22c55e; color: white; }
+        .btn-refuse { background-color: #ef4444; color: white; }
+        .status-badge { font-weight: bold; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem; float: right;}
+        .status-Pending { background-color: #eab308; color: #0f172a; }
+        .status-Accepted { background-color: #22c55e; color: white; }
+        .status-Refused { background-color: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="login-container" id="loginBox">
+    <h2>Admin Area Login</h2>
+    <input type="text" id="adminUser" placeholder="Username">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button class="btn-login" onclick="checkLogin()">Login</button>
+    <p id="errorMsg" style="color: #ef4444; display:none; margin-top:10px;">Ghalet sa7bi! Thabet rabi yahdik.</p>
+</div>
+
+<div class="dashboard-container" id="dashboardBox">
+    <button class="btn-logout" onclick="logout()">Logout</button>
+    <h2>Admin Dashboard</h2>
+    <p>Ma3loumat el-Players kamilen:</p>
+    <hr style="border-color: #334155; margin-bottom: 20px;">
+    <div id="appsList"></div>
+</div>
+
+<script>
+    const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1520463233650131146/mdZe0iKdiCP4Z4o6gBFiYqm91grnuZTASyyRTzZVdsHLpwve_n0BqkLm-0cXIrYaucpf";
+
+    function checkLogin() {
+        const u = document.getElementById('adminUser').value;
+        const p = document.getElementById('adminPass').value;
+        if(u === "fedi" && p === "12345") {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('dashboardBox').style.display = 'block';
+            loadApplications();
+        } else {
+            document.getElementById('errorMsg').style.display = 'block';
+        }
+    }
+
+    function logout() {
+        document.getElementById('loginBox').style.display = 'block';
+        document.getElementById('dashboardBox').style.display = 'none';
+    }
+
+    function loadApplications() {
+        const appsListDiv = document.getElementById('appsList');
+        const apps = JSON.parse(localStorage.getItem('whitelistApps')) || [];
+
+        if(apps.length === 0) {
+            appsListDiv.innerHTML = "<p style='color: #94a3b8;'>Hatta player ma saba9 application tawa.</p>";
+            return;
+        }
+
+        appsListDiv.innerHTML = "";
+        apps.forEach(app => {
+            const card = document.createElement('div');
+            card.className = `app-card ${app.status}`;
+            
+            let actionsHtml = "";
+            if (app.status === 'Pending') {
+                actionsHtml = `
+                    <div class="app-actions">
+                        <button class="btn-accept" onclick="acceptApplication('${app.id}', '${app.discordId}')">✔️ Accept Player</button>
+                        <button class="btn-refuse" onclick="refuseApplication('${app.id}', '${app.discordId}')">❌ Refuse Player</button>
+                    </div>
+                `;
+            }
+
+            card.innerHTML = `
+                <div style="overflow:auto;">
+                    <span class="status-badge status-${app.status}">${app.status}</span>
+                    <h3 style="margin:0; color:#fff;">Application men 3and: ${app.realName}</h3>
+                </div>
+                <div class="info-sections">
+                    <div class="section-box">
+                        <h4>📋 Real Life Info</h4>
+                        <p><strong>Discord ID:</strong> ${app.discordId}</p>
+                        <p><strong>Email:</strong> ${app.email}</p>
+                        <p><strong>Age RL:</strong> ${app.realAge} ans</p>
+                        <p><strong>Denya:</strong> ${app.occupation}</p>
+                        <p><strong>Chkon jabo:</strong> ${app.referrer}</p>
+                    </div>
+                    <div class="section-box">
+                        <h4>🎮 In-Game Character</h4>
+                        <p><strong>Char Name:</strong> ${app.charName}</p>
+                        <p><strong>Char Age:</strong> ${app.charAge} ans</p>
+                        <p><strong>Orientation:</strong> ${app.alignment}</p>
+                        <p><strong>Experience RP:</strong> ${app.experience}</p>
+                        <p><strong>Objectif:</strong> ${app.objective}</p>
+                    </div>
+                </div>
+                <div class="section-box" style="margin-top:15px;">
+                    <h4 style="color:#eab308;">📖 Character Backstory</h4>
+                    <p style="white-space: pre-wrap; font-style: italic;">"${app.backstory}"</p>
+                </div>
+                ${actionsHtml}
+            `;
+            appsListDiv.appendChild(card);
+        });
+    }
+
+    function acceptApplication(appId, discordId) {
+        let allApplications = JSON.parse(localStorage.getItem('whitelistApps')) || [];
+        allApplications = allApplications.map(app => {
+            if (String(app.id) === String(appId)) app.status = 'Accepted';
+            return app;
+        });
+        localStorage.setItem('whitelistApps', JSON.stringify(allApplications));
+
+        // 🛠️ ISLA7: Ba3than Text 3adi kima image_9955e4.png bedabt sans embeds!
+        const acceptMessage = {
+            content: `<@${discordId}> ***whitelist* application has been accepted** ✅ **You may proceed to the interview** ✅`
+        };
+
+        sendToDiscordWebhook(acceptMessage, "Player Application ACCEPTED and notified on Discord!");
+    }
+
+    function refuseApplication(appId, discordId) {
+        let allApplications = JSON.parse(localStorage.getItem('whitelistApps')) || [];
+        allApplications = allApplications.map(app => {
+            if (String(app.id) === String(appId)) app.status = 'Refused';
+            return app;
+        });
+        localStorage.setItem('whitelistApps', JSON.stringify(allApplications));
+
+        // 🛠️ Text format 3adi lil refuse zeda
+        const refuseMessage = {
+            content: `<@${discordId}> ***whitelist* application has been rejected** ❌ **Better luck next time!**`
+        };
+
+        sendToDiscordWebhook(refuseMessage, "Player Application REJECTED and notified on Discord!");
+    }
+
+    function sendToDiscordWebhook(payload, successAlert) {
+        fetch(DISCORD_WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(response => {
+            alert(successAlert);
+            loadApplications(); 
+        })
+        .catch(error => console.error('Error sending message to Discord:', error));
+    }
+</script>
+</body>
+</html>
